@@ -16,21 +16,26 @@ WITH gifts (first_day, gift_name, units_per_day, unit_price) AS (
 days (day_number) AS (
 	SELECT generate_series(1, 12)
 ),
-daily_budget AS (
-	SELECT 
-		d.day_number,
-		COUNT(*) AS receipt_lines,
-		SUM(g.units_per_day) AS gift_units,
-		SUM(g.units_per_day * g.unit_price) AS daily_total,
-		SUM(SUM(g.units_per_day * g.unit_price))
-			OVER (ORDER BY d.day_number) AS running_total,
-			10000.00 - SUM(SUM(g.units_per_day * g.unit_price))
-				OVER (ORDER BY d.day_number) AS remaining_budget
-	FROM days AS d
-	JOIN gifts AS g
-		ON g.first_day <= d.day_number
-	GROUP BY d.day_number
+daily_spend AS (
+    SELECT
+        d.day_number,
+        SUM(g.units_per_day * g.unit_price) AS daily_total,
+        SUM(SUM(g.units_per_day * g.unit_price))
+            OVER (ORDER BY d.day_number) AS running_total
+    FROM days AS d
+    JOIN gifts AS g
+        ON g.first_day <= d.day_number
+    GROUP BY d.day_number
+),
+budgets (budget) AS (
+    VALUES (10000.00), (15000.00), (20000.00)
 )
-SELECT MIN(day_number) AS first_day_over_budget
-FROM daily_budget
-WHERE remaining_budget < 0;
+SELECT
+    b.budget,
+    MIN(d.day_number) FILTER (WHERE d.running_total > b.budget)
+        AS first_day_over_budget,
+    b.budget - SUM(d.daily_total) AS final_balance
+FROM budgets AS b
+CROSS JOIN daily_spend AS d
+GROUP BY b.budget
+ORDER BY b.budget;

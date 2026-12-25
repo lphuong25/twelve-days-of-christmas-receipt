@@ -1,0 +1,13 @@
+"gift_name","starting_stock","total_units_needed","first_shortage_day","extra_units_needed"
+"French hen",24,30,11,6
+"Gold ring",30,40,11,10
+"Laying goose",36,42,12,6
+"Calling bird",40,36,NULL,0
+"Dancing lady",36,36,NULL,0
+"Drummer",12,12,NULL,0
+"Leaping lord",30,30,NULL,0
+"Milking maid",40,40,NULL,0
+"Partridge in a pear tree",12,12,NULL,0
+"Piper",22,22,NULL,0
+"Swimming swan",42,42,NULL,0
+"Turtle dove",24,22,NULL,0
